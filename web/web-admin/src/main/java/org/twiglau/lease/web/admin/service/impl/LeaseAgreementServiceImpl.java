@@ -1,10 +1,10 @@
 package org.twiglau.lease.web.admin.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.BeanUtils;
 import org.twiglau.lease.model.entity.*;
 import org.twiglau.lease.model.enums.LeaseStatus;
 import org.twiglau.lease.web.admin.mapper.*;
@@ -40,12 +40,14 @@ public class LeaseAgreementServiceImpl extends ServiceImpl<LeaseAgreementMapper,
     @Override
     public AgreementVo getAgreementVoById(Long id) {
         AgreementVo agreementVo = new AgreementVo();
+
         LeaseAgreement leaseAgreement = leaseAgreementMapper.selectById(id);
         ApartmentInfo apartmentInfo = apartmentInfoMapper.selectById(leaseAgreement.getApartmentId());
         RoomInfo roomInfo = roomInfoMapper.selectById(leaseAgreement.getRoomId());
         PaymentType paymentType = paymentTypeMapper.selectById(leaseAgreement.getPaymentTypeId());
         LeaseTerm leaseTerm = leaseTermMapper.selectById(leaseAgreement.getLeaseTermId());
-        BeanUtil.copyProperties(leaseAgreement, agreementVo);
+
+        BeanUtils.copyProperties(leaseAgreement, agreementVo);
         agreementVo.setApartmentInfo(apartmentInfo);
         agreementVo.setRoomInfo(roomInfo);
         agreementVo.setPaymentType(paymentType);
@@ -73,7 +75,7 @@ public class LeaseAgreementServiceImpl extends ServiceImpl<LeaseAgreementMapper,
      * @return 租约列表
      */
     @Override
-    public void pageAgreementByQuery(IPage<AgreementVo> page, AgreementQueryVo queryVo) {
-        leaseAgreementMapper.pageAgreementByQuery(page, queryVo);
+    public IPage<AgreementVo> pageAgreementByQuery(IPage<AgreementVo> page, AgreementQueryVo queryVo) {
+        return leaseAgreementMapper.pageAgreementByQuery(page, queryVo);
     }
 }

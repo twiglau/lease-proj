@@ -24,6 +24,8 @@ spring:
     baseline-version: 2 # 基线版本本身会被当作「已执行」，比它大的版本才会执行
     validate-on-migrate: true
     clean-disabled: true
+  jackson:
+    time-zone: GMT+8
 
 springdoc:
   default-flat-param-object: true # 用于测试时将queryVo做打平处理

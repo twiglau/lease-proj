@@ -32,14 +32,14 @@ public class UserInfoController {
     @Operation(summary = "分页查询用户信息")
     @GetMapping("page")
     public Result<IPage<UserInfo>> pageUserInfo(@RequestParam long current, @RequestParam long size, UserInfoQueryVo queryVo) {
-        Page<UserInfo> page = new Page<>(current, size);
-        userInfoService.pageUserInfo(page, queryVo);
-        return Result.ok(page);
+        IPage<UserInfo> page = new Page<>(current, size);
+        IPage<UserInfo> list = userInfoService.pageUserInfo(page, queryVo);
+        return Result.ok(list);
     }
 
     @Operation(summary = "根据用户id更新账号状态")
     @PostMapping("updateStatusById")
-    public Result updateStatusById(@RequestParam Long id, @RequestParam BaseStatus status) {
+    public Result<Void> updateStatusById(@RequestParam Long id, @RequestParam BaseStatus status) {
         userInfoService.updateStatusById(id, status);
         return Result.ok();
     }

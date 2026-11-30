@@ -35,8 +35,8 @@ public class SystemUserController {
     @GetMapping("page")
     public Result<IPage<SystemUserItemVo>> page(@RequestParam long current, @RequestParam long size, SystemUserQueryVo queryVo) {
         IPage<SystemUserItemVo> page = new Page<>(current, size);
-        systemUserService.selectSystemUserItemVoByPage(page, queryVo);
-        return Result.ok(page);
+        IPage<SystemUserItemVo> list = systemUserService.selectSystemUserItemVoByPage(page, queryVo);
+        return Result.ok(list);
     }
 
     @Operation(summary = "根据ID查询后台用户信息")

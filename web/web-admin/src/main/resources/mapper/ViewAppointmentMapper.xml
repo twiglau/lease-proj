@@ -2,9 +2,15 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.twiglau.lease.web.admin.mapper.ViewAppointmentMapper">
 
-    <resultMap id="AppointmentVoMap" type="org.twiglau.lease.web.admin.vo.appointment.AppointmentVo" autoMapping="true">
+    <resultMap
+            id="AppointmentVoMap"
+            type="org.twiglau.lease.web.admin.vo.appointment.AppointmentVo"
+            autoMapping="true">
         <id property="id" column="id"/>
-        <association property="apartmentInfo" javaType="org.twiglau.lease.model.entity.ApartmentInfo" autoMapping="true">
+        <association
+                property="apartmentInfo"
+                javaType="org.twiglau.lease.model.entity.ApartmentInfo"
+                autoMapping="true">
             <id property="id" column="apartment_id"/>
             <result property="name" column="apartment_name"/>
         </association>
@@ -18,8 +24,8 @@
                va.appointment_time,
                va.additional_info,
                va.appointment_status,
-               ai.id   apartment_id,
-               ai.name apartment_name,
+               ai.id   AS apartment_id,
+               ai.name AS apartment_name,
                ai.district_id,
                ai.district_name,
                ai.city_id,
@@ -51,5 +57,6 @@
                 AND va.phone like concat('%',#{queryVo.phone},'%')
             </if>
         </where>
+
     </select>
 </mapper>

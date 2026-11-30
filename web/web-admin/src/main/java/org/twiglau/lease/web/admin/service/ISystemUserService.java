@@ -22,7 +22,7 @@ public interface ISystemUserService extends IService<SystemUser> {
      * @param page 分页对象
      * @param queryVo 查询条件
      */
-    void selectSystemUserItemVoByPage(IPage<SystemUserItemVo> page, SystemUserQueryVo queryVo);
+    IPage<SystemUserItemVo> selectSystemUserItemVoByPage(IPage<SystemUserItemVo> page, SystemUserQueryVo queryVo);
 
     /**
      * 根据id查询员工信息

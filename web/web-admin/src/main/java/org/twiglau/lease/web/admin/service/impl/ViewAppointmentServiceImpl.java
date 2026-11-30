@@ -34,6 +34,7 @@ public class ViewAppointmentServiceImpl extends ServiceImpl<ViewAppointmentMappe
      */
     @Override
     public void updateStatusById(Long id, AppointmentStatus status) {
+
         LambdaUpdateWrapper<ViewAppointment> wrapper = Wrappers.lambdaUpdate(ViewAppointment.class)
                 .set(ViewAppointment::getAppointmentStatus, status)
                 .eq(ViewAppointment::getId, id);

@@ -1,15 +1,17 @@
 package org.twiglau.lease.web.admin.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.BeanUtils;
+import org.twiglau.lease.exception.LeaseException;
 import org.twiglau.lease.model.entity.*;
 import org.twiglau.lease.model.enums.ItemType;
 import org.twiglau.lease.model.enums.ReleaseStatus;
+import org.twiglau.lease.result.ResultCodeEnum;
 import org.twiglau.lease.web.admin.mapper.ApartmentInfoMapper;
 import org.twiglau.lease.web.admin.service.*;
 import org.twiglau.lease.web.admin.vo.apartment.ApartmentDetailVo;
@@ -210,7 +212,8 @@ public class ApartmentInfoServiceImpl extends ServiceImpl<ApartmentInfoMapper, A
 
         // 封装数据
         ApartmentDetailVo adminApartmentDetailVo = new ApartmentDetailVo();
-        BeanUtil.copyProperties(apartmentInfo, adminApartmentDetailVo);
+        // 只要属性名一致，就可以复制
+        BeanUtils.copyProperties(apartmentInfo, adminApartmentDetailVo);
         adminApartmentDetailVo.setGraphVoList(graphVoList);
         adminApartmentDetailVo.setLabelInfoList(labelInfoList);
         adminApartmentDetailVo.setFacilityInfoList(facilityInfoList);
@@ -224,7 +227,7 @@ public class ApartmentInfoServiceImpl extends ServiceImpl<ApartmentInfoMapper, A
         // 公寓下存在房间不允许删除
         Long count = apartmentRoomService.countRoomByApartmentId(apartmentId);
         if (count > 0){
-            throw new IllegalStateException("公寓下存在房间，不允许删除");
+            throw new LeaseException(ResultCodeEnum.ADMIN_APARTMENT_DELETE_ERROR); // IllegalStateException("公寓下存在房间，不允许删除");
         }
         clearApartmentHistory(apartmentId);
         this.removeById(apartmentId);

@@ -21,46 +21,46 @@
     </resultMap>
 
     <select id="pageAgreementByQuery" resultMap="agreementVoMap">
-        select la.id,
-        la.phone,
-        la.name,
-        la.identification_number,
-        la.lease_start_date,
-        la.lease_end_date,
-        la.rent,
-        la.deposit,
-        la.status,
-        la.source_type,
-        la.additional_info,
-        ai.id   apartment_id,
-        ai.name apartment_name,
-        ai.district_id,
-        ai.district_name,
-        ai.city_id,
-        ai.city_name,
-        ai.province_id,
-        ai.province_name,
-        ri.id   room_id,
-        ri.room_number,
-        pt.id   payment_type_id,
-        pt.name payment_type_name,
-        pt.pay_month_count,
-        lt.id   lease_term_id,
-        lt.month_count,
-        lt.unit
-        from  lease_agreement la
-        left join
-        apartment_info ai
-        on la.apartment_id = ai.id and ai.is_deleted=0
-        left join
-        room_info ri
-        on la.room_id = ri.id and ri.is_deleted=0
-        left join
-        payment_type pt
-        on la.payment_type_id = pt.id and pt.is_deleted=0
-        left join
-        lease_term lt
-        on la.lease_term_id = lt.id and lt.is_deleted=0
+        SELECT la.id,
+               la.phone,
+               la.name,
+               la.identification_number,
+               la.lease_start_date,
+               la.lease_end_date,
+               la.rent,
+               la.deposit,
+               la.status,
+               la.source_type,
+               la.additional_info,
+               ai.id   AS apartment_id,
+               ai.name AS apartment_name,
+               ai.district_id,
+               ai.district_name,
+               ai.city_id,
+               ai.city_name,
+               ai.province_id,
+               ai.province_name,
+               ri.id   AS room_id,
+               ri.room_number,
+               pt.id   AS payment_type_id,
+               pt.name AS payment_type_name,
+               pt.pay_month_count,
+               lt.id   AS lease_term_id,
+               lt.month_count,
+               lt.unit
+        FROM lease_agreement la
+                 LEFT JOIN
+             apartment_info ai
+             ON la.apartment_id = ai.id AND ai.is_deleted = 0
+                 LEFT JOIN
+             room_info ri
+             ON la.room_id = ri.id AND ri.is_deleted = 0
+                 LEFT JOIN
+             payment_type pt
+             ON la.payment_type_id = pt.id AND pt.is_deleted = 0
+                 LEFT JOIN
+             lease_term lt
+             ON la.lease_term_id = lt.id AND lt.is_deleted = 0
         <where>
             la.is_deleted = 0
             <if test="queryVo.provinceId != null">

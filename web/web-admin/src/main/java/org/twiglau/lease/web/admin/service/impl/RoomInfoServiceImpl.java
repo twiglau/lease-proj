@@ -1,11 +1,12 @@
 package org.twiglau.lease.web.admin.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.BeanUtils;
 import org.twiglau.lease.model.entity.*;
 import org.twiglau.lease.model.enums.ItemType;
 import org.twiglau.lease.model.enums.ReleaseStatus;
@@ -57,7 +58,28 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo> i
 
     /**
      * 保存或更新房间信息
-     *
+     * 使用 this.saveOrUpdate() 引起警告：
+     * - @Transactional 自调用(实际上是目标对象内的方法调用目标对象的另一个方法)在运行时不会导致实际的事务
+     * ---------------------------------------------------------------------
+     * 引起警告原因：
+     * - this 拿到的是原始对象，不是代理对象
+     * - @Transactional 的实现靠 AOP 代理。外部调用时，调用链是这样：
+     * Controller
+     *     |  注入的是代理对象(CGLIB/JDK Proxy)
+     *     ▼
+     *  [Proxy] 查方法上的 @Transcational - 开启事务
+     *     |
+     *     ▼
+     *  RoomInfoServiceImpl (target 原始对象)
+     *     └─ this.saveOrUpdate(...)  ←  这里的 this 是 target, 不走 Proxy
+     *                                    → 没有任何拦截器 → @Transactional 不生效
+     *  ------------------------------------------------------------------------
+     *  关键在于 Spring 的代理是 包装 在对象外面的；调用外部Bean时拿到的是代理，而进入方法体后 this 永远指向被
+     *  包装的原始实例。
+     *  所以同一个类里 this.xxx() 的调用**完全不会经过代理**，注解，切面全部失效。
+     *  -------------------------------------------------------------------------
+     *  ServiceImpl.saveOrUpdate 在 MyBatis-Plus 里确实带了 @Transactional(rollbackFor = Exception.class),
+     *  IDEA 正是检测到 “这是个被代理增强的方法，但你用 this 调用它”， 才给出自调用警告。
      * @param roomSubmitVo 房间信息
      */
     @Override
@@ -70,7 +92,7 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo> i
         }
 
         // 保存更新房间信息
-        this.saveOrUpdate(roomSubmitVo);
+        super.saveOrUpdate(roomSubmitVo);
 
         // 保存房间关联信息
         saveRoomGraphInfo(roomSubmitVo);
@@ -83,7 +105,7 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo> i
 
     private void saveRoomLeaseTerm(RoomSubmitVo roomSubmitVo) {
         List<Long> leaseTermIdList = roomSubmitVo.getLeaseTermIds();
-        if (leaseTermIdList != null && !leaseTermIdList.isEmpty()) {
+        if (!CollectionUtils.isEmpty(leaseTermIdList)) {
             List<RoomLeaseTerm> roomLeaseTermList = leaseTermIdList.stream().map(leaseTermId -> {
                 RoomLeaseTerm roomLeaseTerm = new RoomLeaseTerm();
                 roomLeaseTerm.setLeaseTermId(leaseTermId);
@@ -96,7 +118,7 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo> i
 
     private void saveRoomPaymentType(RoomSubmitVo roomSubmitVo) {
         List<Long> paymentTypeIdList = roomSubmitVo.getPaymentTypeIds();
-        if (paymentTypeIdList != null && !paymentTypeIdList.isEmpty()) {
+        if (!CollectionUtils.isEmpty(paymentTypeIdList)) {
             List<RoomPaymentType> roomPaymentTypeList = paymentTypeIdList.stream().map(paymentTypeId -> {
                 RoomPaymentType roomPaymentType = new RoomPaymentType();
                 roomPaymentType.setPaymentTypeId(paymentTypeId);
@@ -109,7 +131,7 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo> i
 
     private void saveRoomAttrValue(RoomSubmitVo roomSubmitVo) {
         List<Long> attrValueIdList = roomSubmitVo.getAttrValueIds();
-        if (attrValueIdList != null && !attrValueIdList.isEmpty()) {
+        if (!CollectionUtils.isEmpty(attrValueIdList)) {
             List<RoomAttrValue> roomAttr = attrValueIdList.stream().map(attrValueId -> {
                 RoomAttrValue roomAttrValue = new RoomAttrValue();
                 roomAttrValue.setAttrValueId(attrValueId);
@@ -122,7 +144,7 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo> i
 
     private void saveRoomLabel(RoomSubmitVo roomSubmitVo) {
         List<Long> labelIdList = roomSubmitVo.getLabelInfoIds();
-        if (labelIdList != null && !labelIdList.isEmpty()) {
+        if (!CollectionUtils.isEmpty(labelIdList)) {
             List<RoomLabel> roomLabelList = labelIdList.stream().map(labelId -> {
                 RoomLabel roleLabel = new RoomLabel();
                 roleLabel.setLabelId(labelId);
@@ -135,7 +157,7 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo> i
 
     private void saveRoomFacility(RoomSubmitVo roomSubmitVo) {
         List<Long> facilityInfoIdList = roomSubmitVo.getFacilityInfoIds();
-        if (facilityInfoIdList != null && !facilityInfoIdList.isEmpty()) {
+        if (!CollectionUtils.isEmpty(facilityInfoIdList)) {
             List<RoomFacility> roomFacilityList = facilityInfoIdList.stream().map(facilityInfoId -> {
                 RoomFacility roomFacility = new RoomFacility();
                 roomFacility.setFacilityId(facilityInfoId);
@@ -148,7 +170,7 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo> i
 
     private void saveRoomGraphInfo(RoomSubmitVo roomSubmitVo) {
         List<GraphVo> graphVoList = roomSubmitVo.getGraphVoList();
-        if (graphVoList != null && !graphVoList.isEmpty()) {
+        if (!CollectionUtils.isEmpty(graphVoList)) {
             List<GraphInfo> graphInfoList = graphVoList.stream().map(graphVo -> {
                 GraphInfo graphInfo = new GraphInfo();
                 graphInfo.setItemId(roomSubmitVo.getId());
@@ -254,15 +276,22 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo> i
             //4.查询attrValueList
             List<AttrValueVo> attrvalueVoList = Collections.emptyList();
             List<Long> attrvalueIdList = roomAttrValueService.selectAttrValueIdListByRoomId(roomId);
-            if (attrvalueIdList != null && !attrvalueIdList.isEmpty()) {
+            if (!CollectionUtils.isEmpty(attrvalueIdList)) {
                 List<AttrValue> attrValueList = attrValueService.selectAttrValueListByIdList(attrvalueIdList);
-                if (attrValueList != null && !attrValueList.isEmpty()) {
+
+                if (!CollectionUtils.isEmpty(attrValueList)) {
                     List<Long> attrKeyIdList = attrValueList.stream().map(AttrValue::getAttrKeyId).toList();
                     Map<Long, AttrKey> attrKeyMap = attributeKeyService.selectAttrKeyMapByAttrKeyIdList(attrKeyIdList);
-                    attrvalueVoList = BeanUtil.copyToList(attrValueList, AttrValueVo.class)
+
+                    attrvalueVoList = attrValueList
                             .stream()
-                            .peek(attrValueVo -> attrValueVo.setAttrKeyName(attrKeyMap.get(attrValueVo.getAttrKeyId())
-                                    .getName()))
+                            .map(attrValue -> {
+                                AttrValueVo attrValueVo = new AttrValueVo();
+                                BeanUtils.copyProperties(attrValue, attrValueVo);
+                                AttrKey attrKey = attrKeyMap.get(attrValue.getAttrKeyId());
+                                attrValueVo.setAttrKeyName(attrKey == null ? null : attrKey.getName());
+                                return attrValueVo;
+                            })
                             .toList();
                 }
             }
@@ -277,7 +306,7 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo> i
             List<LeaseTerm> leaseTermList = leaseTermService.selectListByRoomId(roomId);
 
             RoomDetailVo roomDetailVo = new RoomDetailVo();
-            BeanUtil.copyProperties(roomInfo, roomDetailVo);
+            BeanUtils.copyProperties(roomInfo, roomDetailVo);
             roomDetailVo.setApartmentInfo(apartmentInfo);
             roomDetailVo.setGraphVoList(graphVoList);
             roomDetailVo.setAttrValueVoList(attrvalueVoList);

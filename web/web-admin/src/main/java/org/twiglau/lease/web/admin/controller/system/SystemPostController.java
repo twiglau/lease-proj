@@ -31,22 +31,22 @@ public class SystemPostController {
 
     @Operation(summary = "分页获取岗位信息")
     @GetMapping("page")
-    private Result<IPage<SystemPost>> page(@RequestParam long current, @RequestParam long size) {
+    public Result<IPage<SystemPost>> page(@RequestParam long current, @RequestParam long size) {
         IPage<SystemPost> page = new Page<>(current, size);
-        systemPostService.page(page);
-        return Result.ok(page);
+        IPage<SystemPost> list = systemPostService.page(page);
+        return Result.ok(list);
     }
 
     @Operation(summary = "保存或更新岗位信息")
     @PostMapping("saveOrUpdate")
-    public Result saveOrUpdate(@RequestBody SystemPost systemPost) {
+    public Result<Void> saveOrUpdate(@RequestBody SystemPost systemPost) {
         systemPostService.saveOrUpdate(systemPost);
         return Result.ok();
     }
 
     @DeleteMapping("deleteById")
     @Operation(summary = "根据id删除岗位")
-    public Result removeById(@RequestParam Long id) {
+    public Result<Void> removeById(@RequestParam Long id) {
         systemPostService.removeById(id);
         return Result.ok();
     }
@@ -67,7 +67,7 @@ public class SystemPostController {
 
     @Operation(summary = "根据岗位id修改状态")
     @PostMapping("updateStatusByPostId")
-    public Result updateStatusByPostId(@RequestParam Long id, @RequestParam BaseStatus status) {
+    public Result<Void> updateStatusByPostId(@RequestParam Long id, @RequestParam BaseStatus status) {
         systemPostService.updateStatusByPostId(id, status);
         return Result.ok();
     }

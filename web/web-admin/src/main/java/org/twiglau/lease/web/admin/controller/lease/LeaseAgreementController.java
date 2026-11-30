@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.twiglau.lease.web.admin.vo.apartment.ApartmentItemVo;
 
 /**
  * <p>
@@ -32,17 +33,20 @@ public class LeaseAgreementController {
 
     @Operation(summary = "保存或修改租约信息")
     @PostMapping("saveOrUpdate")
-    public Result saveOrUpdate(@RequestBody LeaseAgreement leaseAgreement) {
+    public Result<Void> saveOrUpdate(@RequestBody LeaseAgreement leaseAgreement) {
         leaseAgreementService.saveOrUpdate(leaseAgreement);
         return Result.ok();
     }
 
     @Operation(summary = "根据条件分页查询租约列表")
     @GetMapping("page")
-    public Result<IPage<AgreementVo>> page(@RequestParam long current, @RequestParam long size, AgreementQueryVo queryVo) {
+    public Result<IPage<AgreementVo>> page(
+            @RequestParam long current,
+            @RequestParam long size,
+            AgreementQueryVo queryVo) {
         IPage<AgreementVo> page = new Page<>(current, size);
-        leaseAgreementService.pageAgreementByQuery(page, queryVo);
-        return Result.ok(page);
+        IPage<AgreementVo> list = leaseAgreementService.pageAgreementByQuery(page, queryVo);
+        return Result.ok(list);
     }
 
     @Operation(summary = "根据id查询租约信息")
@@ -54,14 +58,14 @@ public class LeaseAgreementController {
 
     @Operation(summary = "根据id删除租约信息")
     @DeleteMapping("removeById")
-    public Result removeById(@RequestParam Long id) {
+    public Result<Void> removeById(@RequestParam Long id) {
         leaseAgreementService.removeById(id);
         return Result.ok();
     }
 
     @Operation(summary = "根据id更新租约状态")
     @PostMapping("updateStatusById")
-    public Result updateStatusById(@RequestParam Long id, @RequestParam LeaseStatus status) {
+    public Result<Void> updateStatusById(@RequestParam Long id, @RequestParam LeaseStatus status) {
         leaseAgreementService.updateStatusById(id, status);
         return Result.ok();
     }

@@ -36,5 +36,5 @@ public interface ILeaseAgreementService extends IService<LeaseAgreement> {
      * @param page 分页对象
      * @param queryVo 查询条件
      */
-    void pageAgreementByQuery(IPage<AgreementVo> page, AgreementQueryVo queryVo);
+    IPage<AgreementVo> pageAgreementByQuery(IPage<AgreementVo> page, AgreementQueryVo queryVo);
 }

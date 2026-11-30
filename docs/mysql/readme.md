@@ -47,3 +47,22 @@ mysqldump -h127.0.0.1 -uroot -p \
 # --complete-insert: INSERT 带列名，表结构微调后仍能执行；
 # --skip-extended-insert: 一行一条 INSERT, 出问题容易定位。
 ```
+
+## 查看数据库的时区:
+
+```sql
+SHOW VARIABLES LIKE 'time_zone';
+```
+
+```shell
+# 查看linux系统时区
+timedatectl
+
+#Local time: Mon 2026-11-30 16:55:09 CST
+#           Universal time: Mon 2026-11-30 08:55:09 UTC
+#                 RTC time: Mon 2026-11-30 08:55:06
+#                Time zone: Asia/Shanghai (CST, +0800)
+#System clock synchronized: yes
+#              NTP service: n/a
+#          RTC in local TZ: no
+```

@@ -23,6 +23,6 @@ public interface RoomInfoMapper extends BaseMapper<RoomInfo> {
     default Long countRoomByApartmentId(Long apartmentId){
         LambdaQueryWrapper<RoomInfo> queryWrapper = Wrappers.lambdaQuery(RoomInfo.class)
                 .eq(RoomInfo::getApartmentId, apartmentId);
-        return selectCount(queryWrapper);
+        return this.selectCount(queryWrapper);
     }
 }

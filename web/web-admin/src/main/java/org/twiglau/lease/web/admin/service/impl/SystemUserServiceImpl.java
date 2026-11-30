@@ -38,8 +38,8 @@ public class SystemUserServiceImpl extends ServiceImpl<SystemUserMapper, SystemU
      * @param queryVo 查询条件
      */
     @Override
-    public void selectSystemUserItemVoByPage(IPage<SystemUserItemVo> page, SystemUserQueryVo queryVo) {
-        systemUserMapper.selectSystemUserItemVoByPage(page, queryVo);
+    public IPage<SystemUserItemVo> selectSystemUserItemVoByPage(IPage<SystemUserItemVo> page, SystemUserQueryVo queryVo) {
+        return systemUserMapper.selectSystemUserItemVoByPage(page, queryVo);
     }
 
     /**

@@ -1,5 +1,6 @@
 package org.twiglau.lease.web.admin.vo.attr;
 
+import lombok.Builder;
 import org.twiglau.lease.model.entity.AttrValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

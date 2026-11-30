@@ -1,6 +1,6 @@
 package org.twiglau.lease.web.admin.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.twiglau.lease.model.entity.UserInfo;
 import org.twiglau.lease.model.enums.BaseStatus;
@@ -21,7 +21,7 @@ public interface IUserInfoService extends IService<UserInfo> {
      * @param page 分页对象
      * @param queryVo 查询信息
      */
-    void pageUserInfo(Page<UserInfo> page, UserInfoQueryVo queryVo);
+    IPage<UserInfo> pageUserInfo(IPage<UserInfo> page, UserInfoQueryVo queryVo);
 
     /**
      * 根据id更新账号状态

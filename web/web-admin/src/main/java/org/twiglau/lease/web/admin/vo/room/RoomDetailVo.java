@@ -1,5 +1,6 @@
 package org.twiglau.lease.web.admin.vo.room;
 
+import lombok.EqualsAndHashCode;
 import org.twiglau.lease.model.entity.*;
 import org.twiglau.lease.web.admin.vo.attr.AttrValueVo;
 import org.twiglau.lease.web.admin.vo.graph.GraphVo;
@@ -9,6 +10,7 @@ import lombok.Data;
 import java.util.List;
 
 
+@EqualsAndHashCode(callSuper = true)
 @Schema(description = "房间信息")
 @Data
 public class RoomDetailVo extends RoomInfo {
