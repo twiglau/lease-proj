@@ -21,4 +21,6 @@ public interface ILabelInfoService extends IService<LabelInfo> {
      * @return 标签列表
      */
     List<LabelInfo> selectListByRoomId(Long roomId);
+
+    List<LabelInfo> selectListByApartmentId(Long apartmentId);
 }

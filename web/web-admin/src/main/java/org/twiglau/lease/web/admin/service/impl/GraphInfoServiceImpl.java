@@ -29,6 +29,7 @@ public class GraphInfoServiceImpl extends ServiceImpl<GraphInfoMapper, GraphInfo
 
     @Override
     public List<GraphVo> selectListByItemTypeAndId(ItemType itemType, Long itemId) {
+
         return graphInfoMapper.selectListByItemTypeAndId(itemType, itemId);
     }
 

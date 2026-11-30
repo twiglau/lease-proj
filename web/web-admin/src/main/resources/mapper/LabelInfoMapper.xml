@@ -2,4 +2,13 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.twiglau.lease.web.admin.mapper.LabelInfoMapper">
 
+    <select id="selectListByApartmentId" resultType="org.twiglau.lease.model.entity.LabelInfo">
+        SELECT id, type, name
+        FROM label_info
+        WHERE is_deleted = 0
+          AND id IN (SELECT label_id
+                     FROM apartment_label
+                     WHERE is_deleted = 0
+                       AND apartment_id = #{apartmentId})
+    </select>
 </mapper>

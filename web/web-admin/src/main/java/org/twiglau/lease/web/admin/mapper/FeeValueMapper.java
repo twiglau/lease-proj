@@ -2,6 +2,9 @@ package org.twiglau.lease.web.admin.mapper;
 
 import org.twiglau.lease.model.entity.FeeValue;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.twiglau.lease.web.admin.vo.fee.FeeValueVo;
+
+import java.util.List;
 
 /**
  * <p>
@@ -13,4 +16,5 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  */
 public interface FeeValueMapper extends BaseMapper<FeeValue> {
 
+    List<FeeValueVo> getListByApartmentId(Long apartmentId);
 }

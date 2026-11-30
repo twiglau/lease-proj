@@ -24,6 +24,7 @@ import java.util.List;
 public class LabelInfoServiceImpl extends ServiceImpl<LabelInfoMapper, LabelInfo> implements ILabelInfoService {
 
     private final IRoomLabelService roomLabelService;
+    private final LabelInfoMapper labelInfoMapper;
 
     /**
      * 根据房间id查询标签信息
@@ -37,5 +38,10 @@ public class LabelInfoServiceImpl extends ServiceImpl<LabelInfoMapper, LabelInfo
             return Collections.emptyList();
         }
         return this.listByIds(labelInfoIdList);
+    }
+
+    @Override
+    public List<LabelInfo> selectListByApartmentId(Long apartmentId) {
+        return labelInfoMapper.selectListByApartmentId(apartmentId);
     }
 }

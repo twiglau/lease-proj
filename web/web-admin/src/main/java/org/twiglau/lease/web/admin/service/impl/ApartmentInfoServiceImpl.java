@@ -171,9 +171,14 @@ public class ApartmentInfoServiceImpl extends ServiceImpl<ApartmentInfoMapper, A
         return apartmentInfoMapper.pageApartmentItemByQuery(page, queryVo);
     }
 
+    /**
+     * 代码中，做多表关联操作
+     * @param apartmentId 公寓id
+     * @return
+     */
     @Override
     public ApartmentDetailVo getApartmentDetailById(Long apartmentId) {
-        //1.查询ApartmentInfo
+        //1.查询公寓信息 ApartmentInfo
         ApartmentInfo apartmentInfo = this.getById(apartmentId);
         if (apartmentInfo == null) {
             return null;
@@ -183,23 +188,25 @@ public class ApartmentInfoServiceImpl extends ServiceImpl<ApartmentInfoMapper, A
         List<GraphVo> graphVoList = graphInfoService.selectListByItemTypeAndId(ItemType.APARTMENT, apartmentId);
 
         //3.查询标签关系LabelInfo
-        List<Long> labelInfoIdList = apartmentLabelService.selectLabelInfoIdListByApartmentId(apartmentId);
-        List<LabelInfo> labelInfoList = labelInfoService.listByIds(labelInfoIdList);
+//        List<Long> labelInfoIdList = apartmentLabelService.selectLabelInfoIdListByApartmentId(apartmentId);
+//        List<LabelInfo> labelInfoList = labelInfoService.listByIds(labelInfoIdList);
+        List<LabelInfo> labelInfoList = labelInfoService.selectListByApartmentId(apartmentId);
 
         //4.查询FacilityInfo
         List<Long> facilityInfoIdList = apartmentFacilityService.selectFacilityInfoIdListByApartmentId(apartmentId);
         List<FacilityInfo> facilityInfoList = facilityInfoService.listByIds(facilityInfoIdList);
 
         //5.查询FeeValue
-        List<Long> feeValueIdList = apartmentFeeValueService.selectFeeValueIdsByApartmentId(apartmentId);
-        List<FeeValue> feeValueList = feeValueService.listByIds(feeValueIdList);
-
-        List<Long> feeKeyIdList = feeValueList.stream().map(FeeValue::getFeeKeyId).toList();
-        Map<Long, FeeKey> feeKeyMap = feeKeyService.selectFeeKeyMapByFeeKeyIdList(feeKeyIdList);
-        List<FeeValueVo> feeValueVoList = BeanUtil.copyToList(feeValueList, FeeValueVo.class)
-                .stream()
-                .peek(feeValueVo -> feeValueVo.setFeeKeyName(feeKeyMap.get(feeValueVo.getFeeKeyId()).getName()))
-                .toList();
+        List<FeeValueVo> feeValueVoList = feeValueService.getListByApartmentId(apartmentId);
+//        List<Long> feeValueIdList = apartmentFeeValueService.selectFeeValueIdsByApartmentId(apartmentId);
+//        List<FeeValue> feeValueList = feeValueService.listByIds(feeValueIdList);
+//
+//        List<Long> feeKeyIdList = feeValueList.stream().map(FeeValue::getFeeKeyId).toList();
+//        Map<Long, FeeKey> feeKeyMap = feeKeyService.selectFeeKeyMapByFeeKeyIdList(feeKeyIdList);
+//        List<FeeValueVo> feeValueVoList = BeanUtil.copyToList(feeValueList, FeeValueVo.class)
+//                .stream()
+//                .peek(feeValueVo -> feeValueVo.setFeeKeyName(feeKeyMap.get(feeValueVo.getFeeKeyId()).getName()))
+//                .toList();
 
         // 封装数据
         ApartmentDetailVo adminApartmentDetailVo = new ApartmentDetailVo();

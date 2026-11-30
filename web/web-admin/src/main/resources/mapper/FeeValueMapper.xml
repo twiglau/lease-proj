@@ -3,4 +3,20 @@
 <mapper namespace="org.twiglau.lease.web.admin.mapper.FeeValueMapper">
 
 
+    <select id="getListByApartmentId" resultType="org.twiglau.lease.web.admin.vo.fee.FeeValueVo">
+        SELECT fv.id,
+               fv.name,
+               fv.unit,
+               fv.fee_key_id,
+               fk.id,
+               fk.name AS fee_key_name
+        FROM fee_value fv
+                 JOIN fee_key fk on fk.id = fv.fee_key_id
+        WHERE fv.is_deleted = 0
+          AND fk.is_deleted = 0
+          AND fv.id IN (SELECT fee_value_id
+                        FROM apartment_fee_value
+                        WHERE is_deleted = 0
+                          AND apartment_id = #{apartmentId})
+    </select>
 </mapper>
