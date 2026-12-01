@@ -1,6 +1,7 @@
 package org.twiglau.lease.web.admin.controller.login;
 
 
+import io.swagger.v3.oas.annotations.Parameter;
 import org.twiglau.lease.login.LoginUser;
 import org.twiglau.lease.login.LoginUserHolder;
 import org.twiglau.lease.result.Result;
@@ -45,7 +46,10 @@ public class LoginController {
 
     @Operation(summary = "获取登陆用户个人信息")
     @GetMapping("info")
-    public Result<SystemUserInfoVo> info() {
+    public Result<SystemUserInfoVo> info(
+            @Parameter(description = "登录Token", required = true)
+            @RequestHeader("access-token") String accessToken
+    ) {
         LoginUser loginUser = LoginUserHolder.getLoginUser();
         SystemUserInfoVo systemUserInfoVo = loginService.info(loginUser.getUserId());
         return Result.ok(systemUserInfoVo);

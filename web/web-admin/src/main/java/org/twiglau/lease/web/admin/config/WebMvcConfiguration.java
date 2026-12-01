@@ -3,8 +3,10 @@ package org.twiglau.lease.web.admin.config;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.twiglau.lease.web.admin.convert.StringToBaseEnumConverterFactory;
+import org.twiglau.lease.web.admin.interceptor.AuthenticationInterceptor;
 
 /**
  * WebMvcConfigurer的实现类，用于自定义Spring MVC的配置。
@@ -19,6 +21,7 @@ public class WebMvcConfiguration implements WebMvcConfigurer {
      * - 这种转换对于处理API请求参数或响应数据中枚举类型的序列化和反序列化非常有用。
      */
     private final StringToBaseEnumConverterFactory converterFactory;
+    private final AuthenticationInterceptor authenticationInterceptor;
 
     /**
      * 注册自定义的转换工厂
@@ -31,4 +34,15 @@ public class WebMvcConfiguration implements WebMvcConfigurer {
     public void addFormatters(FormatterRegistry registry) {
         registry.addConverterFactory(converterFactory);
     }
+
+    /**
+     * 注册登录认证拦截器，除登录相关接口外，/admin/** 都需要携带 access-token
+     */
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(authenticationInterceptor)
+                .addPathPatterns("/admin/**")
+                .excludePathPatterns("/admin/login", "/admin/login/**");
+    }
+
 }

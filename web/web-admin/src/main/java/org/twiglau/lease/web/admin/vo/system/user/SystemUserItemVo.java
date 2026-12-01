@@ -12,6 +12,10 @@ import lombok.Data;
 @Schema(description = "后台管理系统用户基本信息实体")
 public class SystemUserItemVo extends SystemUser {
 
+    @Schema(description = "岗位编码")
+    @TableField(value = "post_code")
+    private String postCode;
+
     @Schema(description = "岗位名称")
     @TableField(value = "post_name")
     private String postName;

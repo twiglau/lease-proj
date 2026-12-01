@@ -45,8 +45,8 @@ public class LeaseAgreementController {
             @RequestParam long size,
             AgreementQueryVo queryVo) {
         IPage<AgreementVo> page = new Page<>(current, size);
-        IPage<AgreementVo> list = leaseAgreementService.pageAgreementByQuery(page, queryVo);
-        return Result.ok(list);
+        IPage<AgreementVo> result = leaseAgreementService.pageAgreementByQuery(page, queryVo);
+        return Result.ok(result);
     }
 
     @Operation(summary = "根据id查询租约信息")

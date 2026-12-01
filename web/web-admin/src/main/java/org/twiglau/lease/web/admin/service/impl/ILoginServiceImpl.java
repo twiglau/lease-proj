@@ -1,6 +1,17 @@
 package org.twiglau.lease.web.admin.service.impl;
 
+import cn.hutool.captcha.CaptchaUtil;
+import cn.hutool.captcha.LineCaptcha;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.crypto.SecureUtil;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.util.StringUtils;
+import org.twiglau.lease.constant.RedisConstant;
+import org.twiglau.lease.exception.LeaseException;
 import org.twiglau.lease.model.entity.SystemUser;
+import org.twiglau.lease.model.enums.BaseStatus;
+import org.twiglau.lease.result.ResultCodeEnum;
+import org.twiglau.lease.util.JwtUtil;
 import org.twiglau.lease.web.admin.mapper.SystemUserMapper;
 import org.twiglau.lease.web.admin.service.ILoginService;
 import org.twiglau.lease.web.admin.vo.login.CaptchaVo;
@@ -8,6 +19,8 @@ import org.twiglau.lease.web.admin.vo.login.LoginVo;
 import org.twiglau.lease.web.admin.vo.system.user.SystemUserInfoVo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * 登录服务
@@ -19,6 +32,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ILoginServiceImpl implements ILoginService {
 
+    private final StringRedisTemplate redisTemplate;
     private final SystemUserMapper systemUserMapper;
 
     /**
@@ -27,7 +41,17 @@ public class ILoginServiceImpl implements ILoginService {
      */
     @Override
     public CaptchaVo getCaptcha() {
-        return null;
+        LineCaptcha captcha = CaptchaUtil.createLineCaptcha(200, 60, 4, 200);
+        String code = captcha.getCode();
+        String key = IdUtil.fastSimpleUUID();
+        String image = captcha.getImageBase64Data();
+        redisTemplate.opsForValue().set(
+                RedisConstant.ADMIN_LOGIN_PREFIX + key,
+                code,
+                RedisConstant.ADMIN_LOGIN_CAPTCHA_TTL_SEC,
+                TimeUnit.SECONDS
+        );
+        return new CaptchaVo(image, key);
     }
 
     /**
@@ -37,7 +61,41 @@ public class ILoginServiceImpl implements ILoginService {
      */
     @Override
     public String login(LoginVo loginVo) {
-        return null;
+
+        // 1. 判断是否输入了验证码
+        if(!StringUtils.hasText(loginVo.getCaptchaCode())) {
+            throw new LeaseException(ResultCodeEnum.ADMIN_CAPTCHA_CODE_NOT_FOUND);
+        }
+        // 2. 校验验证码
+        String  codeInRedis = redisTemplate.opsForValue().get(
+                RedisConstant.ADMIN_LOGIN_PREFIX + loginVo.getCaptchaKey()
+        );
+        System.out.println(codeInRedis);
+        if(!StringUtils.hasText(codeInRedis)) {
+            throw new LeaseException(ResultCodeEnum.ADMIN_CAPTCHA_CODE_EXPIRED);
+        }
+        if(!codeInRedis.equalsIgnoreCase(loginVo.getCaptchaCode())) {
+            throw new LeaseException(ResultCodeEnum.ADMIN_CAPTCHA_CODE_ERROR);
+        }
+
+        // 3. 校验用户是否存在
+        SystemUser sUser = systemUserMapper.selectByUsername(loginVo.getUsername());
+        if(sUser == null) {
+            throw new LeaseException(ResultCodeEnum.ADMIN_ACCOUNT_NOT_EXIST_ERROR);
+        }
+
+        // 4. 校验用户是否被禁
+        if (sUser.getStatus() == BaseStatus.DISABLE) {
+            throw new LeaseException(ResultCodeEnum.ADMIN_ACCOUNT_DISABLED_ERROR);
+        }
+
+        //5.校验用户密码
+        if (!sUser.getPassword().equals(SecureUtil.md5(loginVo.getPassword()))) {
+            throw new LeaseException(ResultCodeEnum.ADMIN_ACCOUNT_ERROR);
+        }
+
+        // 6. 创建并返回TOKEN
+        return JwtUtil.createToken(sUser.getId(), sUser.getUsername());
     }
 
     /**

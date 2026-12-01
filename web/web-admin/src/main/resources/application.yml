@@ -26,6 +26,18 @@ spring:
     clean-disabled: true
   jackson:
     time-zone: GMT+8
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0 # 默认数据库为0
+      client-type: lettuce  # 客户端类型，默认为lettuce，可选jedis
+      lettuce:
+        pool:
+          max-active: 50 #最大活动连接，默认8个
+          min-idle: 10  #池中“空闲”连接的最大数目。默认0
+          max-idle: 50  #池中“空闲”连接的最大数目。使用负值表示空闲连接数不受限制，默认8
+          max-wait: 5000  # 当连接池耗尽时，在抛出异常之前，连接分配应该阻塞的最大时间。使用负值表示无限期阻塞。默认-1
 
 springdoc:
   default-flat-param-object: true # 用于测试时将queryVo做打平处理

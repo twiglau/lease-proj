@@ -1,5 +1,6 @@
 package org.twiglau.lease.model.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.twiglau.lease.model.enums.BaseStatus;
@@ -25,6 +26,7 @@ public class SystemUser extends BaseEntity {
     private String username;
 
     @Schema(description = "密码")
+//    @TableField(value = "password", select = false)
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 

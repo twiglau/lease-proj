@@ -1,7 +1,10 @@
 package org.twiglau.lease.web.admin.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,12 +14,18 @@ public class Knife4jConfiguration {
 
     @Bean
     public OpenAPI customopenAPI() {
-        return new OpenAPI().info(
-                new Info()
-                        .title("后台管理系统API")
-                        .version("1.0")
-                        .description("Lease 后台管理 API")
-        );
+        return new OpenAPI()
+                .info(
+                        new Info().title("后台管理系统API").version("1.0").description("Lease 后台管理 API")
+                ).components(
+                        new Components().addSecuritySchemes(
+                                "access-token",
+                                new SecurityScheme()
+                                        .type(SecurityScheme.Type.APIKEY)
+                                        .in(SecurityScheme.In.HEADER)
+                                        .name("access-token"))
+                )
+                .addSecurityItem(new SecurityRequirement().addList("access-token"));
     }
 
 

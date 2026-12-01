@@ -1,10 +1,10 @@
 package org.twiglau.lease.web.admin.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.springframework.beans.BeanUtils;
 import org.twiglau.lease.model.entity.SystemPost;
 import org.twiglau.lease.model.entity.SystemUser;
 import org.twiglau.lease.model.enums.BaseStatus;
@@ -51,8 +51,10 @@ public class SystemUserServiceImpl extends ServiceImpl<SystemUserMapper, SystemU
         SystemUser systemUser = systemUserMapper.selectById(id);
         SystemPost systemPost = systemPostMapper.selectById(systemUser.getPostId());
         SystemUserItemVo systemUserItemVo = new SystemUserItemVo();
-        BeanUtil.copyProperties(systemUser, systemUserItemVo);
+        BeanUtils.copyProperties(systemUser, systemUserItemVo);
         systemUserItemVo.setPostName(systemPost.getName());
+        systemUserItemVo.setPostCode(systemPost.getCode());
+
         return systemUserItemVo;
     }
 
@@ -63,10 +65,11 @@ public class SystemUserServiceImpl extends ServiceImpl<SystemUserMapper, SystemU
      */
     @Override
     public void updateStatusByUserId(Long id, BaseStatus status) {
-        LambdaUpdateWrapper<SystemUser> wrapper = Wrappers.lambdaUpdate(SystemUser.class)
-                .eq(SystemUser::getId, id)
-                .set(SystemUser::getStatus, status);
-        update(wrapper);
+        LambdaUpdateWrapper<SystemUser> wrapper = Wrappers.lambdaUpdate(SystemUser.class);
+        wrapper.eq(SystemUser::getId, id);
+        wrapper.set(SystemUser::getStatus, status);
+
+        this.update(wrapper);
     }
 
     /**
@@ -76,9 +79,10 @@ public class SystemUserServiceImpl extends ServiceImpl<SystemUserMapper, SystemU
      */
     @Override
     public Boolean isUsernameExists(String username) {
-        LambdaQueryWrapper<SystemUser> wrapper = Wrappers.lambdaQuery(SystemUser.class)
-                .eq(SystemUser::getUsername, username);
-        long count = count(wrapper);
+        LambdaQueryWrapper<SystemUser> wrapper = Wrappers.lambdaQuery(SystemUser.class);
+        wrapper.eq(SystemUser::getUsername, username);
+
+        long count = this.count(wrapper);
         return count == 0L;
     }
 }
