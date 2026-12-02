@@ -21,7 +21,7 @@ public class RedisConstant {
      * APP登录验证码发送间隔时间
      */
 //    public static final Integer APP_LOGIN_CODE_RESEND_TIME_SEC = 60;
-    public static final Integer APP_LOGIN_CODE_RESEND_TIME_SEC = 60 * 10 * 6 * 23;
+    public static final Integer APP_LOGIN_CODE_RESEND_TIME_SEC = 60;
 
     /**
      * APP登录验证码过期时间

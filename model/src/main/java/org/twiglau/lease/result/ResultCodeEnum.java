@@ -34,9 +34,10 @@ public enum ResultCodeEnum {
     APP_LOGIN_PHONE_EMPTY(502, "手机号码为空"),
     APP_LOGIN_CODE_EMPTY(503, "验证码为空"),
     APP_SEND_SMS_TOO_OFTEN(504, "验证法发送过于频繁"),
-    APP_LOGIN_CODE_EXPIRED(505, "验证码已过期"),
-    APP_LOGIN_CODE_ERROR(506, "验证码错误"),
-    APP_ACCOUNT_DISABLED_ERROR(507, "该用户已被禁用"),
+    APP_SEND_SMS_FAILED(505, "验证码发送失败"),
+    APP_LOGIN_CODE_EXPIRED(506, "验证码已过期"),
+    APP_LOGIN_CODE_ERROR(507, "验证码错误"),
+    APP_ACCOUNT_DISABLED_ERROR(508, "该用户已被禁用"),
 
 
     TOKEN_EXPIRED(601, "token过期"),

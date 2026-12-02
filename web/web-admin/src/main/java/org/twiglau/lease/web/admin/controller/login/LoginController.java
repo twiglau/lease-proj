@@ -50,6 +50,7 @@ public class LoginController {
             @Parameter(description = "登录Token", required = true)
             @RequestHeader("access-token") String accessToken
     ) {
+
         LoginUser loginUser = LoginUserHolder.getLoginUser();
         SystemUserInfoVo systemUserInfoVo = loginService.info(loginUser.getUserId());
         return Result.ok(systemUserInfoVo);
